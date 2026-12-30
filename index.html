@@ -1,1 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060608" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Battery Monitor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="status-dot"></span>
+        <span class="brand-title">Battery Monitor</span>
+      </div>
+      <button id="open-settings" class="icon-btn" type="button" aria-label="Open Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <section id="battery-hero" class="battery-hero animate">
+      <div class="battery-shell">
+        <div class="battery-inner">
+          <div id="battery-fill" class="battery-fill"></div>
+          <div class="battery-overlay">
+            <div class="percent-row">
+              <svg class="bolt" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
+                <path d="M13 2L4.5 13H11.5L10.5 22L19.5 11H12.5L13 2Z" />
+              </svg>
+              <div id="pct" class="percent">--%</div>
+            </div>
+            <div id="status" class="status">Checking</div>
+          </div>
+        </div>
+      </div>
+      <div class="battery-cap" aria-hidden="true"></div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-box">
+        <div class="stat-label" id="time-label">Time Left</div>
+        <div class="stat-value" id="time-val">--</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Power State</div>
+        <div class="stat-value" id="power-val">--</div>
+      </div>
+      <div class="stat-box wide">
+        <span class="stat-label" id="eta-label">Estimated Finish</span>
+        <span class="stat-value" id="eta-val">--</span>
+      </div>
+    </section>
+
+    <div class="chips">
+      <span id="chip-wake" class="chip">Awake Off</span>
+      <span id="chip-high" class="chip">High Alert 80%</span>
+      <span id="chip-low" class="chip">Low Alert 20%</span>
+    </div>
+
+    <p id="note" class="note">
+      Keep this page open if your browser doesn't report live drain time.
+    </p>
+  </main>
+
+  <!-- Settings Bottom Sheet -->
+  <div id="settings-backdrop" class="backdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="grabber"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">Settings</h2>
+        <button id="close-settings" class="icon-btn" type="button" aria-label="Close Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="section-label">Appearance</div>
+      <div class="group">
+        <div class="row">
+          <div class="row-info">
+            <span class="row-title">Accent Theme</span>
+            <span class="row-sub">Changes battery glow and highlights</span>
+          </div>
+          <div class="theme-pills" id="theme-pills">
+            <button class="theme-dot" data-theme="emerald" style="background:#30d158" aria-label="Emerald"></button>
+            <button class="theme-dot" data-theme="blue" style="background:#0a84ff" aria-label="Electric Blue"></button>
+            <button class="theme-dot" data-theme="pink" style="background:#ff375f" aria-label="Cyberpunk Pink"></button>
+            <button class="theme-dot" data-theme="amber" style="background:#ff9f0a" aria-label="Amber"></button>
+            <button class="theme-dot" data-theme="white" style="background:#f5f5f7" aria-label="Minimal White"></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-info">
+            <span class="row-title">Charging Animations</span>
+            <span class="row-sub">Pulse glow and shimmer while plugged in</span>
+          </div>
+          <button id="toggle-anim" class="toggle" type="button" role="switch" aria-checked="true"></button>
+        </div>
+      </div>
+
+      <div class="section-label">Display & Alerts</div>
+      <div class="group">
+        <div class="row">
+          <div class="row-info">
+            <span class="row-title">Keep Screen Awake</span>
+            <span class="row-sub">Prevents screen sleep while open</span>
+          </div>
+          <button id="toggle-wake" class="toggle" type="button" role="switch" aria-checked="false"></button>
+        </div>
+        <div class="row">
+          <div class="row-info">
+            <span class="row-title">Charge Target Alert</span>
+            <span class="row-sub">Chime & vibrate when plugged in</span>
+          </div>
+          <div class="row-controls">
+            <select id="select-high" aria-label="Charge target percent">
+              <option value="80">80%</option>
+              <option value="90">90%</option>
+              <option value="100">100%</option>
+            </select>
+            <button id="toggle-high" class="toggle" type="button" role="switch" aria-checked="false"></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-info">
+            <span class="row-title">Low Battery Alert</span>
+            <span class="row-sub">Chime & vibrate on battery</span>
+          </div>
+          <div class="row-controls">
+            <select id="select-low" aria-label="Low battery percent">
+              <option value="20">20%</option>
+              <option value="15">15%</option>
+              <option value="10">10%</option>
+            </select>
+            <button id="toggle-low" class="toggle" type="button" role="switch" aria-checked="false"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="btn-test-alert" class="action-btn" type="button">Test Alert Sound</button>
+        <button id="btn-reset" class="action-btn danger" type="button">Reset Session</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
