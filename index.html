@@ -3,152 +3,218 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#060608" />
+  <meta name="theme-color" content="#0c0f14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Battery Monitor</title>
+  <title>Battery</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body data-theme="slate">
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <main class="app">
     <header class="header">
       <div class="brand">
-        <span class="status-dot"></span>
-        <span class="brand-title">Battery Monitor</span>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title">Battery</span>
       </div>
-      <button id="open-settings" class="icon-btn" type="button" aria-label="Open Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <span id="state-pill" class="state-pill">Checking</span>
+        <button id="open-settings" class="icon-btn" type="button" aria-label="Open Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <section id="battery-hero" class="battery-hero animate">
-      <div class="battery-shell">
-        <div class="battery-inner">
-          <div id="battery-fill" class="battery-fill"></div>
-          <div class="battery-overlay">
-            <div class="percent-row">
-              <svg class="bolt" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
-                <path d="M13 2L4.5 13H11.5L10.5 22L19.5 11H12.5L13 2Z" />
-              </svg>
-              <div id="pct" class="percent">--%</div>
-            </div>
-            <div id="status" class="status">Checking</div>
-          </div>
+    <!-- Hero Panel: Segmented Tick Ring + Tick Bar -->
+    <section id="hero-card" class="hero-card" aria-label="Battery level">
+      <div class="ring-wrap">
+        <svg id="tick-ring" class="tick-ring" viewBox="0 0 220 220" aria-hidden="true">
+          <g id="ring-ticks"></g>
+        </svg>
+        <div class="ring-center">
+          <svg class="bolt" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13 2L4.5 13H11.5L10.5 22L19.5 11H12.5L13 2Z" />
+          </svg>
+          <span id="pct" class="percent">--%</span>
+          <span id="status" class="status">Initializing</span>
         </div>
       </div>
-      <div class="battery-cap" aria-hidden="true"></div>
-    </section>
 
-    <section class="stats">
-      <div class="stat-box">
-        <div class="stat-label" id="time-label">Time Left</div>
-        <div class="stat-value" id="time-val">--</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Power State</div>
-        <div class="stat-value" id="power-val">--</div>
-      </div>
-      <div class="stat-box wide">
-        <span class="stat-label" id="eta-label">Estimated Finish</span>
-        <span class="stat-value" id="eta-val">--</span>
+      <div class="bar-wrap" aria-hidden="true">
+        <div id="tick-bar" class="tick-bar"></div>
+        <div class="bar-scale">
+          <span>0%</span>
+          <span>25%</span>
+          <span>50%</span>
+          <span>75%</span>
+          <span>100%</span>
+        </div>
       </div>
     </section>
 
-    <div class="chips">
-      <span id="chip-wake" class="chip">Awake Off</span>
-      <span id="chip-high" class="chip">High Alert 80%</span>
-      <span id="chip-low" class="chip">Low Alert 20%</span>
-    </div>
+    <!-- Quick Action Strip -->
+    <section class="quick-actions" aria-label="Quick controls">
+      <button id="qa-refresh" class="qa-btn neutral" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+          <polyline points="21 3 21 9 15 9"></polyline>
+        </svg>
+        <span>Refresh</span>
+      </button>
 
-    <p id="note" class="note">
-      Keep this page open if your browser doesn't report live drain time.
-    </p>
+      <button id="qa-wake" class="qa-btn blue" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <span>Awake</span>
+      </button>
+
+      <button id="qa-high" class="qa-btn amber" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span id="qa-high-label">80% Alert</span>
+      </button>
+
+      <button id="qa-low" class="qa-btn red" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span id="qa-low-label">20% Alert</span>
+      </button>
+    </section>
+
+    <!-- Stat Tiles -->
+    <section class="stats-grid">
+      <div class="tile primary">
+        <span id="time-label" class="tile-label">Time Left</span>
+        <span id="time-val" class="tile-value">--</span>
+        <span id="time-source" class="tile-sub">Waiting for reading</span>
+      </div>
+      <div class="tile">
+        <span id="eta-label" class="tile-label">Empty At</span>
+        <span id="eta-val" class="tile-value">--</span>
+        <span id="power-val" class="tile-sub">--</span>
+      </div>
+    </section>
+
+    <!-- Static Session Trend Sparkline -->
+    <section class="trend-card" aria-label="Session battery trend">
+      <div class="trend-head">
+        <span class="tile-label">Session Trend</span>
+        <span id="trend-meta" class="trend-meta">Waiting for shift</span>
+      </div>
+      <div class="spark-wrap">
+        <svg id="sparkline" class="sparkline" viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="8" x2="320" y2="8" class="spark-grid" />
+          <line x1="0" y1="28" x2="320" y2="28" class="spark-grid" />
+          <line x1="0" y1="48" x2="320" y2="48" class="spark-grid" />
+          <line id="spark-idle" x1="6" y1="28" x2="314" y2="28" class="spark-idle" />
+          <polygon id="spark-area" class="spark-area" points="" />
+          <polyline id="spark-line" class="spark-line" points="" />
+          <circle id="spark-dot" class="spark-dot" cx="-10" cy="-10" r="3.5" />
+        </svg>
+        <div class="spark-labels" aria-hidden="true">
+          <span id="spark-hi"></span>
+          <span id="spark-lo"></span>
+        </div>
+      </div>
+    </section>
+
+    <p id="note" class="note">Open this HTTPS link in Chrome on Android for live readings.</p>
   </main>
 
-  <!-- Settings Bottom Sheet -->
+  <!-- Settings Sheet -->
   <div id="settings-backdrop" class="backdrop" aria-hidden="true">
     <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
       <div class="grabber"></div>
       <div class="sheet-header">
         <h2 class="sheet-title">Settings</h2>
         <button id="close-settings" class="icon-btn" type="button" aria-label="Close Settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
             <path d="M18 6L6 18M6 6l12 12"></path>
           </svg>
         </button>
       </div>
 
-      <div class="section-label">Appearance</div>
-      <div class="group">
-        <div class="row">
+      <div class="sheet-label">Appearance</div>
+      <div class="sheet-group">
+        <div class="sheet-row">
           <div class="row-info">
-            <span class="row-title">Accent Theme</span>
-            <span class="row-sub">Changes battery glow and highlights</span>
+            <span class="row-title">Theme</span>
+            <span id="theme-name" class="row-sub">Slate Blue</span>
           </div>
-          <div class="theme-pills" id="theme-pills">
-            <button class="theme-dot" data-theme="emerald" style="background:#30d158" aria-label="Emerald"></button>
-            <button class="theme-dot" data-theme="blue" style="background:#0a84ff" aria-label="Electric Blue"></button>
-            <button class="theme-dot" data-theme="pink" style="background:#ff375f" aria-label="Cyberpunk Pink"></button>
-            <button class="theme-dot" data-theme="amber" style="background:#ff9f0a" aria-label="Amber"></button>
-            <button class="theme-dot" data-theme="white" style="background:#f5f5f7" aria-label="Minimal White"></button>
+          <div class="theme-pills">
+            <button class="theme-dot" data-theme="slate" aria-label="Slate Blue" title="Slate Blue"></button>
+            <button class="theme-dot" data-theme="titanium" aria-label="Titanium" title="Titanium"></button>
+            <button class="theme-dot" data-theme="amber" aria-label="Amber Signal" title="Amber Signal"></button>
+            <button class="theme-dot" data-theme="crimson" aria-label="Crimson Meter" title="Crimson Meter"></button>
+            <button class="theme-dot" data-theme="emerald" aria-label="Emerald Cell" title="Emerald Cell"></button>
           </div>
         </div>
-        <div class="row">
+        <div class="sheet-row">
           <div class="row-info">
-            <span class="row-title">Charging Animations</span>
-            <span class="row-sub">Pulse glow and shimmer while plugged in</span>
+            <span class="row-title">Auto State Colors</span>
+            <span class="row-sub">Green charging, amber ≤ 40%, red ≤ 20%</span>
           </div>
-          <button id="toggle-anim" class="toggle" type="button" role="switch" aria-checked="true"></button>
+          <button id="toggle-auto-color" class="toggle" data-color="green" type="button" role="switch" aria-checked="true" aria-label="Toggle auto state colors"></button>
         </div>
       </div>
 
-      <div class="section-label">Display & Alerts</div>
-      <div class="group">
-        <div class="row">
+      <div class="sheet-label">Display &amp; Alerts</div>
+      <div class="sheet-group">
+        <div class="sheet-row">
           <div class="row-info">
             <span class="row-title">Keep Screen Awake</span>
-            <span class="row-sub">Prevents screen sleep while open</span>
+            <span class="row-sub">Stop screen timeout while open</span>
           </div>
-          <button id="toggle-wake" class="toggle" type="button" role="switch" aria-checked="false"></button>
+          <button id="toggle-wake" class="toggle" data-color="blue" type="button" role="switch" aria-checked="false" aria-label="Toggle keep screen awake"></button>
         </div>
-        <div class="row">
+        <div class="sheet-row">
           <div class="row-info">
             <span class="row-title">Charge Target Alert</span>
-            <span class="row-sub">Chime & vibrate when plugged in</span>
+            <span class="row-sub">Warn to unplug at threshold</span>
           </div>
           <div class="row-controls">
             <select id="select-high" aria-label="Charge target percent">
               <option value="80">80%</option>
+              <option value="85">85%</option>
               <option value="90">90%</option>
+              <option value="95">95%</option>
               <option value="100">100%</option>
             </select>
-            <button id="toggle-high" class="toggle" type="button" role="switch" aria-checked="false"></button>
+            <button id="toggle-high" class="toggle" data-color="amber" type="button" role="switch" aria-checked="false" aria-label="Toggle charge target alert"></button>
           </div>
         </div>
-        <div class="row">
+        <div class="sheet-row">
           <div class="row-info">
             <span class="row-title">Low Battery Alert</span>
-            <span class="row-sub">Chime & vibrate on battery</span>
+            <span class="row-sub">Warn when dropping below threshold</span>
           </div>
           <div class="row-controls">
             <select id="select-low" aria-label="Low battery percent">
+              <option value="30">30%</option>
+              <option value="25">25%</option>
               <option value="20">20%</option>
               <option value="15">15%</option>
               <option value="10">10%</option>
             </select>
-            <button id="toggle-low" class="toggle" type="button" role="switch" aria-checked="false"></button>
+            <button id="toggle-low" class="toggle" data-color="red" type="button" role="switch" aria-checked="false" aria-label="Toggle low battery alert"></button>
           </div>
         </div>
       </div>
 
       <div class="action-row">
-        <button id="btn-test-alert" class="action-btn" type="button">Test Alert Sound</button>
-        <button id="btn-reset" class="action-btn danger" type="button">Reset Session</button>
+        <button id="btn-test-alert" class="action-btn indigo" type="button">Test Chime</button>
+        <button id="btn-reset" class="action-btn red" type="button">Reset Session</button>
       </div>
     </div>
   </div>
